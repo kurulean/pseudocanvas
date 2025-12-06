@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>No Help</title>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: #111827;
+    }
+
+    .hero {
+      height: 70vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 11px;
+      color: rgba(0,0,0,0.25);
+      user-select: none;
+    }
+
+    .spacer {
+      height: 18vh;
+    }
+
+    .reveal {
+      min-height: 40vh;
+      display: grid;
+      place-items: center;
+      padding: 0 20px 60px;
+    }
+
+    .card {
+      width: min(520px, 92vw);
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 18px 18px 16px;
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+
+    .card .label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .card .title {
+      font-size: 18px;
+      font-weight: 650;
+      margin: 0 0 6px 0;
+    }
+
+    .card .desc {
+      font-size: 12.5px;
+      color: #6b7280;
+      margin: 0 0 14px 0;
+      line-height: 1.4;
+    }
+
+    .linkedin {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0a66c2;
+      border: 1px solid #dbeafe;
+      background: #f8fbff;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .linkedin:hover {
+      background: #f1f7ff;
+      border-color: #c7ddff;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      color: rgba(0,0,0,0.25);
+      padding-bottom: 40px;
+
+      
+    }
+
+    .hero {
+    padding-top: 100px;
+    }
+  </style>
+</head>
+
+<body>
+  <section class="hero">
+    <div>
+      <h1>no help here buddy !</h1>
+    </div>
+  </section>
+
+  <div class="spacer"></div>
+
+  <section class="reveal">
+    <div class="card">
+      <p class="desc">
+        if you see this professor zang follow me on linkedin
+      </p>
+
+      <a class="linkedin" href="https://www.linkedin.com/in/mattndev/" target="_blank" rel="noopener">
+        in
+        <span>linkedin.com/in/mattndev/</span>
+      </a>
+    </div>
+  </section>
+
+</body>
+</html>

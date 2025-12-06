@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Assignments (Disordered)</title>
+
+  <style>
+    :root{
+      --bg: #fbfbfd;
+      --ink: #0f172a;
+      --muted: #6b7280;
+      --paper: #ffffff;
+      --line: #e5e7eb;
+      --panic: #ff3b6b;
+      --calm: #2563eb;
+      --noise: #111827;
+    }
+
+    *{ box-sizing: border-box; }
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% 0%, rgba(37,99,235,0.06), transparent 60%),
+        radial-gradient(800px 400px at 85% 15%, rgba(255,59,107,0.05), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Top strip, vaguely LMS-like */
+    .top{
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .crumb{
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .course-name{
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+    }
+    .back{
+      margin-left: auto;
+      font-size: 11.5px;
+      text-decoration: none;
+      color: var(--calm);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+
+    /* The "mess" stage */
+    .stage{
+      position: relative;
+      padding: 28px 22px 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+
+      /* Key for bouncing */
+      height: 820px;
+      overflow: hidden;
+      border-radius: 14px;
+
+      /* subtle boundary so the "walls" feel real */
+      border: 1px solid rgba(0,0,0,0.04);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.2)),
+        transparent;
+    }
+
+    /* Floating labels */
+    .annotation{
+      position: absolute;
+      font-size: 10px;
+      color: rgba(17,24,39,0.45);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      user-select: none;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Assignment fragments */
+    .blob{
+      position: absolute;
+      width: clamp(210px, 22vw, 290px);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 12px 10px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+      z-index: 3;
+      will-change: transform;
+
+      /* make motion feel slightly "floaty" */
+      transition: box-shadow .15s ease;
+    }
+    .blob:hover{
+      box-shadow: 0 14px 28px rgba(0,0,0,0.12);
+    }
+
+    .blob .title{
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .blob .meta{
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .blob .date{
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px dashed rgba(0,0,0,0.12);
+      color: var(--noise);
+      background: #fafafa;
+    }
+
+    /* Extra disorder styles */
+    .urgent{
+      border-color: rgba(255,59,107,0.35);
+      box-shadow: 0 10px 22px rgba(255,59,107,0.12);
+    }
+    .urgent .title{ color: #b91c1c; }
+    .urgent .date{ color: var(--panic); border-color: rgba(255,59,107,0.35); }
+
+    .calm{
+      border-color: rgba(37,99,235,0.25);
+    }
+    .calm .date{ color: var(--calm); }
+
+    /* A messy column for “not really a list” */
+    .side-rant{
+      position: absolute;
+      right: 10px;
+      top: 120px;
+      width: 220px;
+      background: transparent;
+      border-left: 2px dotted rgba(0,0,0,0.08);
+      padding-left: 10px;
+      color: rgba(0,0,0,0.35);
+      font-size: 10.5px;
+      line-height: 1.5;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Mobile fallback: disable bouncing layout chaos */
+    @media (max-width: 820px){
+      .stage{
+        height: auto;
+        overflow: visible;
+      }
+      .blob{
+        position: static;
+        width: 100%;
+        margin: 10px 0;
+        transform: none !important;
+      }
+      .annotation, .side-rant{
+        position: static;
+        display: block;
+        margin: 10px 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="top">
+    <span class="course-name" id="courseName">Course</span>
+    <a class="back" href="index.html">← back to dashboard</a>
+  </div>
+
+  <div class="stage" id="stage">
+
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Helpers
+    // -----------------------------
+    function qs(name){
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    function shuffle(arr){
+      const a = [...arr];
+      for(let i = a.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function randomPick(arr){
+      return arr[Math.floor(Math.random()*arr.length)];
+    }
+
+    function scrambledDate(){
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const days = Array.from({length: 31}, (_,i)=> i+1);
+      const times = ["8:00am","11:59pm","2:30pm","4:00am","6:45pm","12:01am"];
+      const weirdYears = ["2024","2025","2027","??"];
+      const suffix = ["", " (maybe)", " (late?)", " (remembered)", " (unverified)"];
+
+      return `${randomPick(months)} ${randomPick(days)}, ${randomPick(weirdYears)} at ${randomPick(times)}${randomPick(suffix)}`;
+    }
+
+    // -----------------------------
+    // Data per course
+    // -----------------------------
+    const course = (qs("course") || "COURSE").toUpperCase();
+
+    const courseTitles = {
+      "ICS32": "ICS 32 — Assignments",
+      "STATS7": "STATS 7 — Assignments",
+      "ART12A": "ART 12A — Assignments",
+      "SHAPE": "SHAPE Training — Assignments",
+      "COURSE": "Course — Assignments"
+    };
+
+    const baseAssignments = {
+      "ICS32": [
+        "Project: Astro Pop",
+        "Lectur12 awf 6",
+        "Lecture Check 17",
+        "Lab: Networking",
+        "Quiz: Exceptions",
+        "Discaf sa e",
+        "Office Hasf asection"
+      ],
+      "STATS7": [
+        "oijkqgwgjqowoih",
+        "Moduqqwu9g hssignment",
+        "Confiqiuwgh nterval Practice",
+        "Hypothqwf iu9h",
+        "Quiz 3 Review",
+        "Office Hours Notes"
+      ],
+      "ART12A": [
+        "Media Strike Final",
+        "Artoqwugnwq Draft",
+        "Lecture Response",
+        "Stuqw g9cise",
+        "Peeqwe sahtes"
+      ],
+      "SHAPE": [
+        "Training Module A",
+        "Saqw t fask",
+        "Ceras d sd iz",
+        "Workshop Attendance",
+        "Policy Acknowledgment"
+      ],
+      "COURSE": [
+        "Assignment 67",
+        "Assiqwr  sa   ",
+        "Assia sfa3",
+        "Quiz",
+        "Dissqw on",
+        "Project"
+      ]
+    };
+
+    // -----------------------------
+    // Render + Bounce
+    // -----------------------------
+    const stage = document.getElementById("stage");
+    const courseName = document.getElementById("courseName");
+    courseName.textContent = courseTitles[course] || "Assignments";
+
+    const titles = baseAssignments[course] || baseAssignments["COURSE"];
+    const scrambledTitles = shuffle(titles);
+
+    const moods = ["", "urgent", "calm", ""];
+
+    // We'll store physics state here
+    const movers = [];
+
+    // Create blobs
+    scrambledTitles.forEach((t, i) => {
+      const blob = document.createElement("div");
+      blob.className = `blob ${randomPick(moods)}`;
+
+      const points = Math.floor(Math.random()*80) + 1;
+      const metaCourse =
+        course === "ICS32" ? "ICS 32 - Fall 2025" :
+        course === "STATS7" ? "STATS 7 - Fall 2025" :
+        course === "ART12A" ? "ART 12A - Fall 2025" :
+        course === "SHAPE" ? "SHAPE 2025-2026" :
+        "Course";
+
+      blob.innerHTML = `
+        <div class="title">${t}</div>
+        <div class="meta">
+          ${metaCourse}<br/>
+          ${points} points |<br/>
+          location: ??? / module: ??? / memory: partial
+        </div>
+        <span class="date">${scrambledDate()}</span>
+      `;
+
+      stage.appendChild(blob);
+
+      // Initial random positions within stage bounds (we'll correct after measure)
+      movers.push({
+        el: blob,
+        x: 20 + Math.random() * 300,
+        y: 120 + Math.random() * 300,
+        vx: (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 1.4),
+        vy: (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 1.4)
+      });
+    });
+
+    // Measure stage inner bounds (accounting for padding visually)
+    function getBounds(){
+      const rect = stage.getBoundingClientRect();
+      return {
+        w: rect.width,
+        h: rect.height
+      };
+    }
+
+    // Place blobs safely within bounds after they are in DOM
+    function clampInitialPositions(){
+      const { w, h } = getBounds();
+      movers.forEach(m => {
+        const bw = m.el.offsetWidth;
+        const bh = m.el.offsetHeight;
+
+        // Keep away from top labels a bit
+        const minX = 10;
+        const minY = 110;
+        const maxX = Math.max(minX, w - bw - 10);
+        const maxY = Math.max(minY, h - bh - 10);
+
+        m.x = minX + Math.random() * (maxX - minX);
+        m.y = minY + Math.random() * (maxY - minY);
+        m.el.style.transform = `translate(${m.x}px, ${m.y}px)`;
+      });
+    }
+
+    clampInitialPositions();
+
+    // Animation loop
+    let startTime = performance.now(); 
+    let last = performance.now();
+
+    const k = 0.12; // per second exponential rate
+    const maxSpeed = 18; // safety cap so it doesn't go infinite
+
+    function tick(now){
+      const elapsedSec = (now - startTime) / 1000;
+      const speedMult = Math.exp(k * elapsedSec);
+      const dt = Math.min(32, now - last); // cap delta for stability
+      last = now;
+
+      // Disable bounce on small screens (handled by CSS layout)
+      if (window.matchMedia("(max-width: 820px)").matches) {
+        requestAnimationFrame(tick);
+        return;
+      }
+
+      const { w, h } = getBounds();
+
+      movers.forEach(m => {
+        const el = m.el;
+        const bw = el.offsetWidth;
+        const bh = el.offsetHeight;
+
+        // Speed factor tied to dt
+        m.x += m.vx * (dt * 0.06) * speedMult;
+        m.y += m.vy * (dt * 0.06) * speedMult;
+
+        // Bounce X
+        if (m.x <= 0) {
+          m.x = 0;
+          m.vx *= -1;
+          m.vx += (Math.random() - 0.5) * 0.15; // tiny chaos
+        } else if (m.x + bw >= w) {
+          m.x = w - bw;
+          m.vx *= -1;
+          m.vx += (Math.random() - 0.5) * 0.15;
+        }
+
+        // Bounce Y
+        if (m.y <= 90) { // keep top area semi-clear
+          m.y = 90;
+          m.vy *= -1;
+          m.vy += (Math.random() - 0.5) * 0.15;
+        } else if (m.y + bh >= h) {
+          m.y = h - bh;
+          m.vy *= -1;
+          m.vy += (Math.random() - 0.5) * 0.15;
+        }
+
+        // Slight speed clamp so they don't drift too fast
+        m.vx = Math.max(-maxSpeed, Math.min(maxSpeed, m.vx));
+        m.vy = Math.max(-maxSpeed, Math.min(maxSpeed, m.vy));
+
+        el.style.transform = `translate(${m.x}px, ${m.y}px)`;
+      });
+
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+
+    // Re-clamp on resize so blobs stay on-screen
+    window.addEventListener("resize", () => {
+      clampInitialPositions();
+    });
+  </script>
+</body>
+</html>
